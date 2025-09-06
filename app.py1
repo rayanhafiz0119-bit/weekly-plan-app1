@@ -1,0 +1,48 @@
+import streamlit as st
+import pandas as pd
+from datetime import datetime, timedelta
+
+st.title("📅 Weekly Plan Table Generator")
+
+# Sidebar inputs
+st.sidebar.header("Plan Settings")
+subject = st.sidebar.text_input("Subject", "ICT")
+teacher = st.sidebar.text_input("Teacher", "Juliana")
+textbook = st.sidebar.text_input("Textbook", "Oxford")
+semester = st.sidebar.selectbox("Semester", ["Semester 1", "Semester 2"])
+quarter = st.sidebar.selectbox("Quarter", ["Quarter 1", "Quarter 2", "Quarter 3", "Quarter 4"])
+year = st.sidebar.text_input("School Year", "2024/2025")
+
+week_number = st.sidebar.number_input("Week Number", min_value=1, value=1)
+start_date = st.sidebar.date_input("Week Start Date", datetime.today())
+num_weeks = st.sidebar.number_input("Number of Weeks", min_value=1, value=1)
+
+lesson_name = st.sidebar.text_input("Lesson Name", "Introduction to Computers")
+weekdays = st.sidebar.multiselect(
+    "Select teaching days",
+    ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+    default=["Sunday", "Tuesday", "Wednesday"]
+)
+
+# Generate plan
+if st.sidebar.button("Generate Weekly Plan"):
+    for w in range(num_weeks):
+        st.subheader(f"Virginia International School - Weekly Breakdown")
+        st.write(f"**Week No. {week_number + w}**  |  From {start_date + timedelta(days=w*7)} "
+                 f"to {start_date + timedelta(days=w*7+4)}")
+        st.write(f"**School Year:** {year}")
+        st.write(f"**Subject:** {subject} | Teacher: {teacher} | Textbook: {textbook}")
+        st.write(f"**{semester} - {quarter}**")
+
+        # Create table
+        data = {"Day": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], "Lesson": [""]*5}
+        df = pd.DataFrame(data)
+
+        for day in weekdays:
+            df.loc[df["Day"] == day, "Lesson"] = lesson_name
+
+        st.table(df)
+
+        st.write("**Projects:** _____________________")
+        st.write("**Comments:** _____________________")
+        st.markdown("---")
